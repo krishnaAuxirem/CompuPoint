@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Wrench, Shield, CheckCircle2, AlertCircle, Clock, ArrowRight, ClipboardList, ShieldCheck, UserCheck, Star, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 
 export default function ServiceRequests() {
+  const { isLoggedIn } = useAuth();
+  const navigate = useNavigate();
   const [device, setDevice] = useState("");
   const [problem, setProblem] = useState("");
   const [ticketId, setTicketId] = useState("");
@@ -19,6 +22,11 @@ export default function ServiceRequests() {
 
   const handleBooking = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isLoggedIn) {
+      toast.error("Please sign in to submit a service repair ticket.");
+      navigate("/login");
+      return;
+    }
     if (!device.trim() || !problem.trim()) {
       toast.error("Please fill all required fields.");
       return;

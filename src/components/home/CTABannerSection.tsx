@@ -50,7 +50,7 @@ export default function CTABannerSection() {
             to={isLoggedIn ? "/dashboard" : "/register"}
             className="inline-flex items-center gap-2 px-8 py-4 bg-white text-primary-600 hover:bg-blue-50 font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-0.5 text-base"
           >
-            Start Free Trial
+            {isLoggedIn ? "View Dashboard" : "Get Started"}
             <ArrowRight className="w-5 h-5" />
           </Link>
           <Link

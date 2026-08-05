@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { Wrench, ShieldAlert, Cpu, Heart, CheckCircle2, MessageSquare, Shield, Clock, Award, Check, Phone, Mail, Building } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,7 +14,8 @@ import {
 import { cn } from "@/lib/utils";
 
 export default function ITServices() {
-  const { user } = useAuth();
+  const { user, isLoggedIn } = useAuth();
+  const navigate = useNavigate();
   const ticketFormRef = useRef<HTMLDivElement>(null);
   const deviceInputRef = useRef<HTMLInputElement>(null);
 
@@ -34,6 +36,11 @@ export default function ITServices() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isLoggedIn) {
+      toast.error("Please sign in to submit a service request.");
+      navigate("/login");
+      return;
+    }
     if (!device.trim() || !problem.trim()) {
       toast.error("Please fill all required fields.");
       return;
@@ -80,6 +87,11 @@ export default function ITServices() {
 
   const handleAmcSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isLoggedIn) {
+      toast.error("Please sign in to request an AMC quote.");
+      navigate("/login");
+      return;
+    }
     if (!amcName.trim() || !amcEmail.trim() || !amcPhone.trim()) {
       toast.error("Please fill all required fields.");
       return;

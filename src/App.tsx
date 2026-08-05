@@ -79,7 +79,10 @@ function AppContent() {
                 <Route path="/career-hub" element={<CareerHub />} />
                 <Route path="/help" element={<HelpCenter />} />
                 <Route path="/help-center" element={<HelpCenter />} />
-                <Route path="/service-requests" element={<ServiceRequests />} />
+                <Route path="/ai-tools" element={<Features />} />
+                <Route path="/community" element={<CareerHub />} />
+                <Route path="/explorer" element={<Features />} />
+                <Route path="/research" element={<Blog />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <Footer />

@@ -1,14 +1,176 @@
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import {
-  GraduationCap, Award, Brain, Wrench, Code2, ShoppingBag, Briefcase,
-  BarChart3, Monitor, Globe, Shield, Search, ArrowRight, CheckCircle2, Star,
-  X, Check, AlertCircle, Laptop, Cpu
+  GraduationCap,
+  Award,
+  Brain,
+  Wrench,
+  Code2,
+  ShoppingBag,
+  Briefcase,
+  BarChart3,
+  Monitor,
+  Globe,
+  Shield,
+  Search,
+  ArrowRight,
+  CheckCircle2,
+  Star,
+  X,
+  Check,
+  AlertCircle,
+  Cpu,
+  Sparkles,
 } from "lucide-react";
 import { COURSES } from "@/constants";
 import { formatCurrency, cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+
+// WebGL Simplex 2D Noise Shader Background (ANIMATION_26)
+function FeaturesWebGLShader() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+    if (!gl) return;
+
+    let animationFrameId: number;
+
+    const vs = `
+      attribute vec2 a_position;
+      varying vec2 v_texCoord;
+      void main() {
+        v_texCoord = a_position * 0.5 + 0.5;
+        gl_Position = vec4(a_position, 0.0, 1.0);
+      }
+    `;
+
+    const fs = `
+      precision highp float;
+      varying vec2 v_texCoord;
+      uniform float u_time;
+      uniform vec2 u_resolution;
+
+      vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+      float snoise(vec2 v){
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+                 -0.577350269189626, 0.024390243902439);
+        vec2 i  = floor(v + dot(v, C.yy) );
+        vec2 x0 = v -   i + dot(i, C.xx);
+        vec2 i1;
+        i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod(i, 289.0);
+        vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))
+        + i.x + vec3(0.0, i1.x, 1.0 ));
+        vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy),
+          dot(x12.zw,x12.zw)), 0.0);
+        m = m*m ;
+        m = m*m ;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 a0 = x - floor(x + 0.5);
+        vec3 g = a0 * vec3(x0.x,x12.xz) + h * vec3(x0.y,x12.yw);
+        return 130.0 * dot(m, g);
+      }
+
+      void main() {
+          vec2 uv = v_texCoord;
+          float t = u_time * 0.15;
+          
+          float n1 = snoise(uv * 3.0 + vec2(t, t * 0.5)) * 0.5 + 0.5;
+          float n2 = snoise(uv * 2.0 - vec2(t * 0.3, t)) * 0.5 + 0.5;
+          float n3 = snoise(uv * 4.0 + vec2(sin(t), cos(t))) * 0.5 + 0.5;
+          
+          vec3 color1 = vec3(0.145, 0.388, 0.922); // #2563EB
+          vec3 color2 = vec3(0.024, 0.714, 0.831); // #06B6D4
+          vec3 color3 = vec3(0.07, 0.11, 0.18);    // #070D18
+          
+          vec3 baseColor = mix(color3, color1, n1);
+          vec3 finalColor = mix(baseColor, color2, n2 * 0.6);
+          
+          float shimmer = pow(n3, 10.0) * 0.4;
+          finalColor += shimmer * color2;
+          
+          float vignette = 1.0 - length(uv - 0.5) * 0.6;
+          
+          gl_FragColor = vec4(finalColor * vignette, 1.0);
+      }
+    `;
+
+    function compileShader(type: number, source: string) {
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      return shader;
+    }
+
+    const vertShader = compileShader(gl.VERTEX_SHADER, vs);
+    const fragShader = compileShader(gl.FRAGMENT_SHADER, fs);
+    if (!vertShader || !fragShader) return;
+
+    const program = gl.createProgram();
+    if (!program) return;
+    gl.attachShader(program, vertShader);
+    gl.attachShader(program, fragShader);
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    const positionBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+
+    const posLocation = gl.getAttribLocation(program, "a_position");
+    gl.enableVertexAttribArray(posLocation);
+    gl.vertexAttribPointer(posLocation, 2, gl.FLOAT, false, 0, 0);
+
+    const uTimeLocation = gl.getUniformLocation(program, "u_time");
+    const uResLocation = gl.getUniformLocation(program, "u_resolution");
+
+    function resize() {
+      if (!canvas) return;
+      const displayWidth = canvas.clientWidth || window.innerWidth;
+      const displayHeight = canvas.clientHeight || window.innerHeight;
+      if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
+        canvas.width = displayWidth;
+        canvas.height = displayHeight;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    const startTime = performance.now();
+    function render(t: number) {
+      resize();
+      if (uTimeLocation) gl.uniform1f(uTimeLocation, (t - startTime) * 0.001);
+      if (uResLocation) gl.uniform2f(uResLocation, canvas.width, canvas.height);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      animationFrameId = requestAnimationFrame(render);
+    }
+
+    animationFrameId = requestAnimationFrame(render);
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="w-full h-full block" />;
+}
 
 const featureCategories = [
   { id: "education", label: "Education", icon: GraduationCap },
@@ -99,29 +261,16 @@ export default function Features() {
       const hash = window.location.hash;
       if (hash) {
         const cleanHash = hash.replace("#", "");
-        let matched = false;
         if (cleanHash === "certifications" || cleanHash === "certification") {
           setActiveCategory("certification");
-          matched = true;
         } else if (cleanHash === "services") {
           setActiveCategory("services");
-          matched = true;
         } else if (cleanHash === "career") {
           setActiveCategory("career");
-          matched = true;
         } else if (cleanHash === "education") {
           setActiveCategory("education");
-          matched = true;
         } else if (cleanHash === "ai") {
           setActiveCategory("ai");
-          matched = true;
-        }
-
-        if (matched) {
-          setTimeout(() => {
-            const el = document.getElementById("features-tabs");
-            if (el) el.scrollIntoView({ behavior: "smooth" });
-          }, 100);
         }
       }
     };
@@ -133,12 +282,13 @@ export default function Features() {
 
   const activeFeature = allFeatures.find((f) => f.category === activeCategory);
 
-  const courseCategories = ["All", ...Array.from(new Set(COURSES.map(c => c.category)))];
+  const courseCategories = ["All", ...Array.from(new Set(COURSES.map((c) => c.category)))];
   const courseLevels = ["All", "beginner", "intermediate", "advanced"];
 
   const filteredCourses = COURSES.filter((c) => {
-    const matchesSearch = !searchTerm || 
-      c.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    const matchesSearch =
+      !searchTerm ||
+      c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       c.category.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategoryFilter === "All" || c.category === selectedCategoryFilter;
     const matchesLevel = selectedLevelFilter === "All" || c.level === selectedLevelFilter;
@@ -146,13 +296,23 @@ export default function Features() {
   });
 
   const openEnrollModal = (course: { title: string; price: number }) => {
+    if (!isLoggedIn) {
+      toast.error("Please sign in to enroll in courses.");
+      navigate("/login");
+      return;
+    }
     setSelectedCourse(course);
-    setEnrollForm({ name: "", email: "", phone: "", notes: "" });
+    setEnrollForm({ name: user?.name || "", email: user?.email || "", phone: "", notes: "" });
     setEnrollModalOpen(true);
   };
 
   const submitEnrollment = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isLoggedIn) {
+      toast.error("Please sign in to enroll in courses.");
+      navigate("/login");
+      return;
+    }
     if (!enrollForm.name || !enrollForm.email) {
       toast.error("Please fill in your name and email address.");
       return;
@@ -162,16 +322,17 @@ export default function Features() {
       setEnrollLoading(false);
       setEnrollModalOpen(false);
       toast.success(`🎉 Successfully enrolled in "${selectedCourse?.title}"!`);
-      if (isLoggedIn) {
-        setTimeout(() => navigate("/dashboard"), 1200);
-      } else {
-        setTimeout(() => navigate("/register"), 1200);
-      }
+      setTimeout(() => navigate("/dashboard"), 1200);
     }, 1200);
   };
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isLoggedIn) {
+      toast.error("Please sign in to submit inquiries.");
+      navigate("/login");
+      return;
+    }
     if (!formName || !formEmail) {
       toast.error("Please fill in Name and Email address.");
       return;
@@ -188,274 +349,181 @@ export default function Features() {
   };
 
   return (
-    <div className="min-h-screen bg-background pt-16">
-      {/* Hero */}
-      <section className="py-20 px-4 bg-slate-50 dark:bg-gradient-hero border-b border-border relative overflow-hidden">
-        <div className="absolute inset-0 opacity-5" style={{ backgroundImage: `linear-gradient(#6366F1 1px, transparent 1px), linear-gradient(90deg, #6366F1 1px, transparent 1px)`, backgroundSize: "50px 50px" }} />
-        <div className="max-w-4xl mx-auto text-center relative">
-          <div className="label-badge mb-4 inline-flex">
-            <Star className="w-4 h-4" />
-            <span>Platform Features</span>
+    <div className="relative min-h-screen bg-[#070D18] text-white pt-24 pb-20 overflow-hidden select-none">
+      {/* WebGL Simplex Noise Background */}
+      <div className="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-40 mix-blend-screen">
+        <FeaturesWebGLShader />
+      </div>
+
+      {/* Dark Gradient Overlay */}
+      <div className="fixed inset-0 w-full h-full pointer-events-none z-0 bg-gradient-to-b from-[#070D18]/70 via-transparent to-[#070D18]/90" />
+
+      <div className="relative z-10">
+        {/* Hero Header */}
+        <section className="py-12 md:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center flex flex-col items-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 dark:bg-slate-900/60 border border-white/20 backdrop-blur-xl mb-6 shadow-md">
+            <Star className="w-4 h-4 text-[#06B6D4] animate-pulse" />
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#06B6D4]">
+              Comprehensive Platform Capabilities
+            </span>
           </div>
-          <h1 className="section-heading mb-5">
-            Everything You Need to
-            <br />
-            <span className="bg-gradient-to-r from-primary-600 to-accent-600 dark:from-primary-400 dark:to-accent-400 bg-clip-text text-transparent">
+
+          <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl text-white max-w-4xl mb-4 tracking-tight leading-tight">
+            Everything You Need to{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#06B6D4]">
               Excel in Technology
             </span>
           </h1>
-          <p className="section-subheading">
-            From learning and certification to services and career growth, CompuPoint brings together all the tools you need in one powerful platform.
-          </p>
-        </div>
-      </section>
 
-      {/* Feature Tabs */}
-      <section id="features-tabs" className="section-padding bg-white dark:bg-slate-900">
-        <div className="max-w-7xl mx-auto">
-          {/* Category Tabs */}
+          <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+            From learning and certification to IT support and career placement, CompuPoint integrates every core tool into a single ecosystem.
+          </p>
+        </section>
+
+        {/* Feature Category Tabs */}
+        <section id="features-tabs" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {featureCategories.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => setActiveCategory(id)}
-                className={cn(
-                  "flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border transition-all duration-200",
-                  activeCategory === id
-                    ? "bg-primary border-primary text-white shadow-indigo"
-                    : "bg-background border-border text-slate-600 dark:text-slate-300 hover:border-primary/50"
-                )}
-              >
-                <Icon className="w-4 h-4" />
-                {label}
-              </button>
-            ))}
+            {featureCategories.map(({ id, label, icon: Icon }) => {
+              const isActive = activeCategory === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setActiveCategory(id)}
+                  className={cn(
+                    "flex items-center gap-2.5 px-6 py-3 rounded-2xl text-xs font-bold transition-all duration-200 focus:outline-none",
+                    isActive
+                      ? "bg-gradient-to-r from-[#2563EB] to-[#06B6D4] text-white shadow-xl shadow-[#2563EB]/30 scale-105"
+                      : "bg-white/10 dark:bg-slate-900/60 hover:bg-white/20 border border-white/20 text-slate-300 backdrop-blur-xl"
+                  )}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Active Feature Detail */}
+          {/* Active Feature Preview Card */}
           {activeFeature && (
-            <div className="grid lg:grid-cols-2 gap-12 items-center animate-fade-in">
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-primary-50 dark:bg-primary-950/45 flex items-center justify-center mb-6">
-                  <activeFeature.icon className="w-6 h-6 text-primary" />
+            <div className="p-8 lg:p-12 rounded-3xl bg-white/10 dark:bg-slate-900/60 border border-white/20 backdrop-blur-xl shadow-2xl grid lg:grid-cols-2 gap-12 items-center">
+              <div className="space-y-6">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#06B6D4] flex items-center justify-center text-white shadow-lg">
+                  <activeFeature.icon className="w-7 h-7" />
                 </div>
-                <h2 className="text-2xl font-heading font-bold text-slate-900 dark:text-white mb-4">
+                <h2 className="font-heading font-extrabold text-3xl text-white">
                   {activeFeature.title}
                 </h2>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
+                <p className="text-sm text-slate-300 leading-relaxed">
                   {activeFeature.description}
                 </p>
-                <div className="grid grid-cols-1 gap-2.5 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   {activeFeature.benefits.map((b) => (
                     <div key={b} className="flex items-center gap-2.5">
-                      <div className="w-5 h-5 rounded-full bg-primary-50 dark:bg-primary-950/45 flex items-center justify-center flex-shrink-0">
-                        <CheckCircle2 className="w-3 h-3 text-primary" />
-                      </div>
-                      <span className="text-sm text-slate-700 dark:text-slate-300">{b}</span>
+                      <CheckCircle2 className="w-4 h-4 text-[#06B6D4] flex-shrink-0" />
+                      <span className="text-xs font-semibold text-slate-200">{b}</span>
                     </div>
                   ))}
                 </div>
-                <Link to={isLoggedIn ? "/dashboard" : "/register"} className="btn-primary">
-                  Get Started
-                  <ArrowRight className="w-5 h-5" />
-                </Link>
+                <div className="pt-4">
+                  <Link
+                    to={isLoggedIn ? "/dashboard" : "/register"}
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-[#2563EB] to-[#06B6D4] hover:from-[#1d4ed8] hover:to-[#0891b2] text-white font-bold text-xs px-8 py-4 rounded-2xl shadow-xl shadow-[#2563EB]/25 uppercase tracking-wider group"
+                  >
+                    <span>Get Started</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </div>
               </div>
-              <div className="rounded-2xl overflow-hidden shadow-card-hover border border-slate-100 dark:border-slate-800">
-                <img src={activeFeature.image} alt={activeFeature.title} className="w-full h-80 object-cover" />
+
+              <div className="relative rounded-2xl overflow-hidden border border-white/20 shadow-2xl aspect-video">
+                <img src={activeFeature.image} alt={activeFeature.title} className="w-full h-full object-cover" />
               </div>
             </div>
           )}
-        </div>
-      </section>
+        </section>
 
-      {/* Course Catalog */}
-      <section id="courses" className="section-padding bg-slate-50 dark:bg-slate-950">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
-            <div>
-              <h2 className="text-2xl font-heading font-bold text-slate-900 dark:text-white">Course Catalog</h2>
-              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">{filteredCourses.length} courses match your criteria</p>
-            </div>
-            
-            <div className="flex flex-wrap items-center gap-4 w-full lg:w-auto">
-              {/* Category selector */}
-              <div className="flex flex-wrap gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
-                {courseCategories.slice(0, 5).map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategoryFilter(cat)}
-                    className={cn(
-                      "px-3 py-1.5 text-xs font-semibold rounded-lg transition-all",
-                      selectedCategoryFilter === cat
-                        ? "bg-primary text-white"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    )}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              {/* Level selector */}
-              <div className="flex gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
-                {courseLevels.map((lvl) => (
-                  <button
-                    key={lvl}
-                    onClick={() => setSelectedLevelFilter(lvl)}
-                    className={cn(
-                      "px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all",
-                      selectedLevelFilter === lvl
-                        ? "bg-primary text-white"
-                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                    )}
-                  >
-                    {lvl}
-                  </button>
-                ))}
-              </div>
-
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search courses..."
-                  className="input-base pl-9 py-2.5 text-sm"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCourses.length === 0 ? (
-              <div className="col-span-full bg-white dark:bg-slate-900 border rounded-2xl p-12 text-center">
-                <AlertCircle className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">No courses found</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Try resetting your filters or search query.</p>
-                <button
-                  onClick={() => { setSelectedCategoryFilter("All"); setSelectedLevelFilter("All"); setSearchTerm(""); }}
-                  className="mt-4 px-4 py-2 bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold rounded-lg"
-                >
-                  Clear Filters
-                </button>
-              </div>
-            ) : (
-              filteredCourses.map((course) => (
-                <div key={course.id} className="card-base overflow-hidden hover:-translate-y-1 group cursor-pointer transition-all duration-200">
-                  <div className="relative overflow-hidden">
-                    <img
-                      src={course.image}
-                      alt={course.title}
-                      className="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-3 left-3">
-                      <span className={cn(
-                        "px-2 py-1 rounded-full text-[10px] font-bold capitalize",
-                        course.level === "beginner" ? "bg-green-500 text-white" :
-                        course.level === "intermediate" ? "bg-blue-500 text-white" : "bg-purple-500 text-white"
-                      )}>
-                        {course.level}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="p-5">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="tag text-xs">{course.category}</span>
-                    </div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-1.5 leading-snug group-hover:text-primary transition-colors">
-                      {course.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-3 line-clamp-2">{course.description}</p>
-                    <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mb-4">
-                      <span>{course.instructor}</span>
-                      <span>•</span>
-                      <span>{course.duration}</span>
-                      <span>•</span>
-                      <span className="flex items-center gap-0.5">
-                        <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                        {course.rating}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold text-primary">
-                        {formatCurrency(course.price)}
-                      </span>
-                      <button
-                        onClick={() => openEnrollModal({ title: course.title, price: course.price })}
-                        className="btn-primary text-xs px-4 py-2"
-                      >
-                        Enroll Now
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Additional Feature Cards */}
-      <section className="section-padding bg-white dark:bg-slate-900">
-        <div className="max-w-7xl mx-auto">
+        {/* More Capabilities Grid */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="text-center mb-12">
-            <h2 className="section-heading mb-3">More Platform Capabilities</h2>
+            <h2 className="font-heading font-extrabold text-3xl text-white mb-3">More Platform Capabilities</h2>
+            <p className="text-xs text-slate-300">Click any card below to launch interactive tools or submit inquiries.</p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {capabilities.map(({ id, icon: Icon, title, desc }) => (
-              <div
+              <motion.div
                 key={title}
+                whileHover={{ scale: 1.03 }}
                 onClick={() => setSelectedCap(id)}
-                className="feature-card p-5 cursor-pointer hover:border-primary/50 group active:scale-[0.98] transition-all"
+                className="p-6 rounded-3xl bg-white/10 dark:bg-slate-900/60 border border-white/20 backdrop-blur-xl shadow-xl cursor-pointer hover:border-[#06B6D4]/50 group transition-all"
               >
-                <div className="w-9 h-9 rounded-xl bg-primary-50 dark:bg-primary-950/45 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-200">
-                  <Icon className="w-4 h-4 text-primary" />
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-[#06B6D4] flex items-center justify-center text-white mb-4 group-hover:scale-110 transition-transform">
+                  <Icon className="w-5 h-5" />
                 </div>
-                <h3 className="font-semibold text-xs text-slate-900 dark:text-white mb-1.5 leading-snug group-hover:text-primary transition-colors">{title}</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{desc}</p>
-                <div className="mt-3.5 flex items-center gap-1 text-[10px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                <h3 className="font-heading font-extrabold text-base text-white mb-2 group-hover:text-[#06B6D4] transition-colors">{title}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed mb-4">{desc}</p>
+                <div className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#06B6D4] group-hover:translate-x-1 transition-transform">
                   <span>Open Tool</span>
-                  <ArrowRight className="w-3 h-3" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Dynamic Action Modal */}
+        {/* Bottom CTA Banner */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
+          <div className="p-8 lg:p-12 rounded-3xl bg-gradient-to-r from-[#2563EB]/20 via-[#06B6D4]/15 to-transparent border border-white/20 backdrop-blur-xl flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
+            <div className="space-y-2 text-center md:text-left">
+              <h3 className="font-heading font-extrabold text-2xl sm:text-3xl text-white">
+                Ready to Explore All Features?
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
+                Start your 7-day free trial today and access everything CompuPoint has to offer.
+              </p>
+            </div>
+            <Link
+              to={isLoggedIn ? "/dashboard" : "/register"}
+              className="bg-gradient-to-r from-[#2563EB] to-[#06B6D4] hover:from-[#1d4ed8] hover:to-[#0891b2] text-white font-bold text-xs uppercase tracking-wider px-8 py-4 rounded-2xl shadow-xl shadow-[#2563EB]/30 flex items-center gap-2 group flex-shrink-0"
+            >
+              <span>Start Free Trial</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      {/* Interactive Capability Action Modal */}
       {selectedCap && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 overflow-hidden animate-scale-in">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+          <div className="relative w-full max-w-lg bg-slate-900 border border-white/20 rounded-3xl shadow-2xl p-6 overflow-hidden text-white">
             <button
               onClick={() => setSelectedCap(null)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
+              className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 text-slate-400 hover:text-white transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {/* Custom Modal Content depending on selected capability */}
             {selectedCap === "marketplace" && (
               <form onSubmit={handleFormSubmit} className="space-y-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Globe className="w-5 h-5 text-primary animate-pulse" />
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">IT Services Inquiries</h3>
+                  <Globe className="w-5 h-5 text-[#06B6D4]" />
+                  <h3 className="text-lg font-extrabold text-white font-heading">IT Services Inquiries</h3>
                 </div>
-                <p className="text-xs text-slate-500">Hire certified CompuPoint experts for web development, cloud setup, or networking projects.</p>
+                <p className="text-xs text-slate-300">Hire certified CompuPoint experts for web development, cloud setup, or networking projects.</p>
                 <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Full Name</label>
-                  <input type="text" required value={formName} onChange={e => setFormName(e.target.value)} placeholder="Full Name" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Email Address</label>
-                  <input type="email" required value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder="email@example.com" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
+                  <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Full Name</label>
+                  <input type="text" required value={formName} onChange={e => setFormName(e.target.value)} placeholder="Full Name" className="w-full px-3.5 py-2.5 text-xs bg-slate-950 border border-white/20 rounded-xl text-white" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Project Requirements</label>
-                  <textarea rows={3} required value={formDetails} onChange={e => setFormDetails(e.target.value)} placeholder="Describe what you need built or set up..." className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
+                  <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Email Address</label>
+                  <input type="email" required value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder="email@example.com" className="w-full px-3.5 py-2.5 text-xs bg-slate-950 border border-white/20 rounded-xl text-white" />
                 </div>
-                <button type="submit" disabled={formLoading} className="w-full btn-primary text-sm py-2">
+                <div>
+                  <label className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Project Requirements</label>
+                  <textarea rows={3} required value={formDetails} onChange={e => setFormDetails(e.target.value)} placeholder="Describe what you need built..." className="w-full px-3.5 py-2.5 text-xs bg-slate-950 border border-white/20 rounded-xl text-white" />
+                </div>
+                <button type="submit" disabled={formLoading} className="w-full py-3 bg-gradient-to-r from-[#2563EB] to-[#06B6D4] text-white font-bold text-xs rounded-xl uppercase">
                   {formLoading ? "Sending..." : "Submit Inquiry"}
                 </button>
               </form>
@@ -464,270 +532,33 @@ export default function Features() {
             {selectedCap === "store" && (
               <div className="space-y-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <ShoppingBag className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">Computer & Spare Parts Store</h3>
+                  <ShoppingBag className="w-5 h-5 text-[#06B6D4]" />
+                  <h3 className="text-lg font-extrabold text-white font-heading">Computer Store</h3>
                 </div>
-                <p className="text-xs text-slate-500 mb-2">Direct purchases of components, accessories, and system upgrades.</p>
-                <div className="space-y-2.5">
+                <p className="text-xs text-slate-300">Direct purchases of RAM modules, SSDs, and accessories.</p>
+                <div className="space-y-3">
                   {[
                     { name: '16GB DDR4 RAM Module', price: 3499 },
                     { name: '500GB NVMe SSD Drive', price: 4200 },
                     { name: 'USB-C Multiport Hub Adapter', price: 1899 }
                   ].map((p, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-750">
+                    <div key={idx} className="flex items-center justify-between p-3.5 bg-slate-950 rounded-2xl border border-white/10">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded bg-slate-200 dark:bg-slate-700 overflow-hidden flex items-center justify-center text-slate-400">
-                          <Cpu className="w-5 h-5 text-primary" />
-                        </div>
+                        <Cpu className="w-5 h-5 text-[#06B6D4]" />
                         <div>
-                          <h4 className="text-xs font-bold text-slate-950 dark:text-white">{p.name}</h4>
-                          <span className="text-xs font-bold text-primary">{formatCurrency(p.price)}</span>
+                          <h4 className="text-xs font-bold text-white">{p.name}</h4>
+                          <span className="text-xs font-extrabold text-[#06B6D4]">{formatCurrency(p.price)}</span>
                         </div>
                       </div>
-                      <button onClick={() => toast.success(`Added ${p.name} to checkout!`)} className="px-3 py-1 bg-primary text-white text-[10px] font-bold rounded-lg hover:bg-primary-600">Buy</button>
+                      <button onClick={() => toast.success(`Added ${p.name} to checkout!`)} className="px-4 py-1.5 bg-gradient-to-r from-[#2563EB] to-[#06B6D4] text-white text-[10px] font-bold rounded-xl uppercase">Buy</button>
                     </div>
                   ))}
                 </div>
               </div>
             )}
-
-            {selectedCap === "institute" && (
-              <form onSubmit={handleFormSubmit} className="space-y-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Monitor className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">Register Your Training Institute</h3>
-                </div>
-                <p className="text-xs text-slate-500">Enable advanced batching, automated digital certificates, and fee trackers for your campus.</p>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Campus/Institute Name</label>
-                  <input type="text" required value={formName} onChange={e => setFormName(e.target.value)} placeholder="e.g. Apex Tech Campus" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Contact Email</label>
-                  <input type="email" required value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder="email@campus.com" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Approximate Student Count</label>
-                  <select className="w-full px-3 py-2 border rounded-lg bg-slate-50 dark:bg-slate-950 text-sm">
-                    <option>50 - 150 Students</option>
-                    <option>150 - 500 Students</option>
-                    <option>500+ Students</option>
-                  </select>
-                </div>
-                <button type="submit" disabled={formLoading} className="w-full btn-primary text-sm py-2">
-                  {formLoading ? "Submitting..." : "Apply for Institute License"}
-                </button>
-              </form>
-            )}
-
-            {selectedCap === "analytics" && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <BarChart3 className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">Analytics Dashboard Overview</h3>
-                </div>
-                <p className="text-xs text-slate-500">Track and assess student performance, test completion statistics, and general business revenue analytics.</p>
-                <div className="p-4 bg-slate-50 dark:bg-slate-950 border rounded-xl space-y-3">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-400">Total Active Learners</span>
-                    <span className="font-bold">12,450 Students</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-400">Certificate Pass Ratio</span>
-                    <span className="font-bold text-emerald-500">89.4% Pass Rate</span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-400">Avg. Lecture Attendance</span>
-                    <span className="font-bold">96% Completed</span>
-                  </div>
-                </div>
-                <button onClick={() => setSelectedCap(null)} className="w-full btn-primary text-sm py-2">Got it</button>
-              </div>
-            )}
-
-            {selectedCap === "cyber" && (
-              <form onSubmit={handleFormSubmit} className="space-y-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Shield className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">Cybersecurity Training & Audits</h3>
-                </div>
-                <p className="text-xs text-slate-500">Enroll in proctored ethical hacking assessments or audit your corporate network infrastructure.</p>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Your Name</label>
-                  <input type="text" required value={formName} onChange={e => setFormName(e.target.value)} placeholder="Full Name" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Email Address</label>
-                  <input type="email" required value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder="email@domain.com" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Inquiry Type</label>
-                  <select className="w-full px-3 py-2 border rounded-lg bg-slate-50 dark:bg-slate-950 text-sm">
-                    <option>Corporate Pentesting / Security Audit</option>
-                    <option>Ethical Hacking Course Enrollment</option>
-                    <option>Cyber Defenses AMC Support</option>
-                  </select>
-                </div>
-                <button type="submit" disabled={formLoading} className="w-full btn-primary text-sm py-2">
-                  {formLoading ? "Registering..." : "Submit Inquiry"}
-                </button>
-              </form>
-            )}
-
-            {selectedCap === "support" && (
-              <form onSubmit={handleFormSubmit} className="space-y-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Code2 className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">Remote Software Support</h3>
-                </div>
-                <p className="text-xs text-slate-500">Book immediate assistance for OS setup, program installations, or network configurations.</p>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Full Name</label>
-                  <input type="text" required value={formName} onChange={e => setFormName(e.target.value)} placeholder="Full Name" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Email Address</label>
-                  <input type="email" required value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder="email@address.com" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Problem Description</label>
-                  <textarea rows={2} required value={formDetails} onChange={e => setFormDetails(e.target.value)} placeholder="Describe the software problem or installation support you need..." className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <button type="submit" disabled={formLoading} className="w-full btn-primary text-sm py-2">
-                  {formLoading ? "Scheduling..." : "Request Remote Support"}
-                </button>
-              </form>
-            )}
-
-            {selectedCap === "roadmaps" && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Brain className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">AI Career Path Tool</h3>
-                </div>
-                <p className="text-xs text-slate-500">Select your target tech specialization to preview recommended roadmaps:</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {['Frontend Architect', 'Python AI Developer', 'Cyber Incident Responder', 'Tally Senior Accountant'].map((role) => (
-                    <button
-                      key={role}
-                      onClick={() => toast.success(`Generated dynamic roadmap for ${role}! Visit Student Dashboard to study.`)}
-                      className="px-3 py-2 border border-slate-200 dark:border-slate-800 text-xs font-semibold rounded-lg bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:border-primary/50 text-left"
-                    >
-                      {role}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {selectedCap === "student" && (
-              <form onSubmit={handleFormSubmit} className="space-y-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle2 className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">Student Batch Setup</h3>
-                </div>
-                <p className="text-xs text-slate-500">Initialize custom student records, assignments, and attendance sheets.</p>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Trainer/Manager Name</label>
-                  <input type="text" required value={formName} onChange={e => setFormName(e.target.value)} placeholder="Full Name" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Email Address</label>
-                  <input type="email" required value={formEmail} onChange={e => setFormEmail(e.target.value)} placeholder="trainer@domain.com" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <div>
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Batch details</label>
-                  <input type="text" required value={formDetails} onChange={e => setFormDetails(e.target.value)} placeholder="e.g. JavaScript Morning Batch B" className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm" />
-                </div>
-                <button type="submit" disabled={formLoading} className="w-full btn-primary text-sm py-2">
-                  {formLoading ? "Processing..." : "Configure New Batch"}
-                </button>
-              </form>
-            )}
           </div>
         </div>
       )}
-
-      {/* Enrollment Modal */}
-      {enrollModalOpen && selectedCourse && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-6 overflow-hidden animate-scale-in">
-            <button
-              onClick={() => setEnrollModalOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <form onSubmit={submitEnrollment} className="space-y-4">
-              <div className="flex items-center gap-2 mb-2">
-                <GraduationCap className="w-5 h-5 text-primary animate-pulse" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
-                  Enroll in: {selectedCourse.title}
-                </h3>
-              </div>
-              <p className="text-xs text-slate-500">
-                Course Price: <span className="font-bold text-primary">{formatCurrency(selectedCourse.price)}</span>
-              </p>
-              <div>
-                <label className="text-[10px] font-bold uppercase text-slate-400">Full Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={enrollForm.name}
-                  onChange={(e) => setEnrollForm({ ...enrollForm, name: e.target.value })}
-                  placeholder="Full Name"
-                  className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-bold uppercase text-slate-400">Email Address *</label>
-                <input
-                  type="email"
-                  required
-                  value={enrollForm.email}
-                  onChange={(e) => setEnrollForm({ ...enrollForm, email: e.target.value })}
-                  placeholder="email@example.com"
-                  className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-bold uppercase text-slate-400">Phone Number (Optional)</label>
-                <input
-                  type="tel"
-                  value={enrollForm.phone}
-                  onChange={(e) => setEnrollForm({ ...enrollForm, phone: e.target.value })}
-                  placeholder="+91 98765 43210"
-                  className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-bold uppercase text-slate-400">Any Questions / Notes</label>
-                <textarea
-                  rows={2}
-                  value={enrollForm.notes}
-                  onChange={(e) => setEnrollForm({ ...enrollForm, notes: e.target.value })}
-                  placeholder="e.g., Preferred batch timing, previous experience..."
-                  className="w-full px-3 py-2 border rounded-lg bg-transparent text-sm"
-                />
-              </div>
-              <button type="submit" disabled={enrollLoading} className="w-full btn-primary text-sm py-2">
-                {enrollLoading ? "Processing Enrollment..." : "Confirm Enrollment"}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* CTA */}
-      <section className="py-16 px-4 bg-gradient-primary text-center animate-fade-in">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="font-heading text-3xl font-bold text-white mb-4">Ready to Explore All Features?</h2>
-          <p className="text-blue-100 mb-8">Start your free trial today and access everything CompuPoint has to offer.</p>
-          <Link to={isLoggedIn ? "/dashboard" : "/register"} className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-primary font-bold rounded-xl hover:bg-indigo-50/50 transition-all shadow-indigo">
-            Start Free Trial <ArrowRight className="w-5 h-5" />
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }

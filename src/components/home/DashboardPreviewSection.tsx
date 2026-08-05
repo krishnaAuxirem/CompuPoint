@@ -11,6 +11,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import dashboardImg from "@/assets/dashboard-preview.jpg";
+import { useAuth } from "@/hooks/useAuth";
 
 const dashboardFeatures = [
   { icon: BookOpen, label: "Course Progress Tracker", desc: "Real-time progress on all enrolled courses" },
@@ -27,6 +28,7 @@ const mockCourses = [
 ];
 
 export default function DashboardPreviewSection() {
+  const { isLoggedIn } = useAuth();
   return (
     <section id="dashboard-preview" className="section-padding bg-white dark:bg-slate-900 overflow-hidden">
       <div className="max-w-7xl mx-auto">
@@ -61,8 +63,8 @@ export default function DashboardPreviewSection() {
               ))}
             </div>
 
-            <Link to="/dashboard" className="btn-primary px-7 py-3.5 shadow-indigo-lg">
-              View Dashboard
+            <Link to={isLoggedIn ? "/dashboard" : "/register"} className="btn-primary px-7 py-3.5 shadow-indigo-lg">
+              {isLoggedIn ? "View Dashboard" : "Get Started"}
               <ArrowRight className="w-5 h-5" />
             </Link>
           </div>
@@ -74,11 +76,9 @@ export default function DashboardPreviewSection() {
               <img
                 src={dashboardImg}
                 alt="CompuPoint Dashboard"
-                className="w-full h-auto"
+                className="w-full h-auto object-cover"
                 loading="lazy"
               />
-              {/* Overlay with real UI elements */}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent" />
             </div>
 
             {/* Floating Stats Card */}

@@ -129,17 +129,31 @@ export function getStoredUser(): User | null {
 }
 
 export function setStoredUser(user: User): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-  localStorage.setItem(TOKEN_KEY, `mock_token_${user.id}_${Date.now()}`);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+    localStorage.setItem(TOKEN_KEY, `mock_token_${user.id}_${Date.now()}`);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("auth-change"));
+    }
+  } catch (e) {
+    console.error("Failed to save user:", e);
+  }
 }
 
 export function clearStoredUser(): void {
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem(TOKEN_KEY);
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("auth-change"));
+    }
+  } catch (e) {
+    console.error("Failed to clear user:", e);
+  }
 }
 
 export function isAuthenticated(): boolean {
-  return !!localStorage.getItem(TOKEN_KEY) && !!getStoredUser();
+  return !!getStoredUser();
 }
 
 export function mockLogin(email: string, password: string): Promise<User> {

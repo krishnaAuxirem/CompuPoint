@@ -888,7 +888,7 @@ export default function StudentDashboard() {
                       <button onClick={togglePlay} className="w-16 h-16 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center"><Play className="w-8 h-8 text-white ml-1" /></button>
                     </div>
                   )}
-                  <img src={activeCourse.image} className="w-full h-full object-cover opacity-40" alt="" />
+                  <img src={activeCourse.image} className="w-full h-full object-cover opacity-90" alt="" />
                 </div>
                 <div className="mt-4 text-center">
                   <button onClick={togglePlay} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">{isPlaying ? "Pause" : "Play Current Lecture"}</button>

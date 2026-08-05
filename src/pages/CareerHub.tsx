@@ -39,7 +39,8 @@ const INTERVIEW_QUESTIONS: Record<string, string[]> = {
 };
 
 export default function CareerHub() {
-  const { user } = useAuth();
+  const { user, isLoggedIn } = useAuth();
+  const navigate = useNavigate();
   const [appliedJobs, setAppliedJobs] = useState<number[]>([]);
 
   // Apply Modal States
@@ -69,14 +70,14 @@ export default function CareerHub() {
   const [resumeLoading, setResumeLoading] = useState(false);
 
   const handleApplyClick = (job: any) => {
-    setActiveApplyJob(job);
-    if (user) {
-      setApplyName(user.name || "");
-      setApplyEmail(user.email || "");
-    } else {
-      setApplyName("");
-      setApplyEmail("");
+    if (!isLoggedIn) {
+      toast.error("Please sign in to apply for job positions.");
+      navigate("/login");
+      return;
     }
+    setActiveApplyJob(job);
+    setApplyName(user?.name || "");
+    setApplyEmail(user?.email || "");
     setApplyPhone("");
     setApplyPortfolio("");
     setApplyMessage("");
